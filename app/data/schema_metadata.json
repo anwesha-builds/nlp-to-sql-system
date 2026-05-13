@@ -1,0 +1,557 @@
+{
+  "database_name": "food_delivery_app.db",
+  "database_type": "sqlite",
+  "description": "Comprehensive SQLite schema metadata for a food delivery platform optimized for NLP-to-SQL systems.",
+  "tables": [
+    {
+      "table_name": "users",
+      "description": "Stores all registered users including customers, admins, and support staff.",
+      "business_purpose": "Used for customer management, authentication, analytics, and order ownership.",
+      "aliases": ["customers", "accounts", "app_users"],
+      "primary_key": "user_id",
+      "estimated_row_count": 50000,
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "primary_key": true,
+          "nullable": false,
+          "description": "Unique identifier for each user.",
+          "semantic_type": "identifier",
+          "sample_values": [1, 2, 3]
+        },
+        {
+          "name": "full_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Full name of the user.",
+          "semantic_type": "person_name",
+          "sample_values": ["Rahul Sharma", "Priya Verma"]
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Email address used for login and notifications.",
+          "semantic_type": "email",
+          "sample_values": ["rahul@gmail.com"]
+        },
+        {
+          "name": "phone",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Mobile phone number of the user.",
+          "semantic_type": "phone_number",
+          "sample_values": ["9876543210"]
+        },
+        {
+          "name": "user_role",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Role assigned to the user.",
+          "allowed_values": ["customer", "admin", "support"],
+          "sample_values": ["customer"]
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Indicates whether the user account is active.",
+          "semantic_type": "boolean",
+          "sample_values": [1, 0]
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Timestamp when the user account was created.",
+          "semantic_type": "timestamp",
+          "sample_values": ["2026-01-10 11:30:00"]
+        }
+      ]
+    },
+    {
+      "table_name": "restaurants",
+      "description": "Stores restaurant master data and operational details.",
+      "business_purpose": "Core restaurant catalog used for food discovery, ordering, and analytics.",
+      "aliases": ["vendors", "stores", "eateries"],
+      "primary_key": "restaurant_id",
+      "estimated_row_count": 10000,
+      "columns": [
+        {
+          "name": "restaurant_id",
+          "type": "INTEGER",
+          "primary_key": true,
+          "nullable": false,
+          "description": "Unique identifier for each restaurant.",
+          "semantic_type": "identifier",
+          "sample_values": [101, 102]
+        },
+        {
+          "name": "restaurant_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Name of the restaurant displayed to customers.",
+          "semantic_type": "business_name",
+          "sample_values": ["Pizza Hub", "Spice Garden"]
+        },
+        {
+          "name": "cuisine_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Primary cuisine category of the restaurant.",
+          "sample_values": ["Italian", "Chinese", "North Indian"]
+        },
+        {
+          "name": "city",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "City where the restaurant operates.",
+          "semantic_type": "city",
+          "sample_values": ["Mumbai", "Delhi"]
+        },
+        {
+          "name": "rating_avg",
+          "type": "REAL",
+          "nullable": true,
+          "description": "Average customer rating for the restaurant.",
+          "semantic_type": "rating",
+          "aggregation_hint": ["AVG", "MAX"],
+          "sample_values": [4.5, 3.9]
+        },
+        {
+          "name": "total_ratings",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Total number of customer ratings received.",
+          "semantic_type": "count",
+          "aggregation_hint": ["SUM"],
+          "sample_values": [1200, 890]
+        },
+        {
+          "name": "is_open",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Indicates whether the restaurant is currently accepting orders.",
+          "semantic_type": "boolean",
+          "sample_values": [1]
+        }
+      ]
+    },
+    {
+      "table_name": "menu_categories",
+      "description": "Stores menu category groupings for restaurants.",
+      "business_purpose": "Used to organize food items into logical sections such as Starters or Desserts.",
+      "aliases": ["food_categories", "menu_groups"],
+      "primary_key": "category_id",
+      "estimated_row_count": 50000,
+      "columns": [
+        {
+          "name": "category_id",
+          "type": "INTEGER",
+          "primary_key": true,
+          "nullable": false,
+          "description": "Unique identifier for menu category."
+        },
+        {
+          "name": "restaurant_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Restaurant that owns this menu category.",
+          "foreign_key": "restaurants.restaurant_id"
+        },
+        {
+          "name": "category_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Name of the menu category.",
+          "sample_values": ["Starters", "Desserts", "Main Course"]
+        }
+      ]
+    },
+    {
+      "table_name": "menu_items",
+      "description": "Stores individual food and beverage items available for ordering.",
+      "business_purpose": "Main product catalog for customer ordering and menu analytics.",
+      "aliases": ["food_items", "dishes", "products"],
+      "primary_key": "menu_item_id",
+      "estimated_row_count": 300000,
+      "columns": [
+        {
+          "name": "menu_item_id",
+          "type": "INTEGER",
+          "primary_key": true,
+          "nullable": false,
+          "description": "Unique identifier for menu item."
+        },
+        {
+          "name": "restaurant_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Restaurant offering this menu item.",
+          "foreign_key": "restaurants.restaurant_id"
+        },
+        {
+          "name": "category_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "description": "Menu category associated with the item.",
+          "foreign_key": "menu_categories.category_id"
+        },
+        {
+          "name": "item_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Display name of the food item.",
+          "semantic_type": "product_name",
+          "sample_values": ["Margherita Pizza", "Veg Burger"]
+        },
+        {
+          "name": "item_description",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Detailed textual description of the menu item.",
+          "sample_values": [
+            "Classic cheese pizza with fresh basil",
+            "Spicy paneer burger with fries"
+          ]
+        },
+        {
+          "name": "price",
+          "type": "REAL",
+          "nullable": false,
+          "description": "Selling price of the menu item.",
+          "semantic_type": "currency",
+          "unit": "INR",
+          "aggregation_hint": ["AVG", "MIN", "MAX"],
+          "sample_values": [199.0, 349.5]
+        },
+        {
+          "name": "is_veg",
+          "type": "INTEGER",
+          "nullable": true,
+          "description": "Indicates whether the item is vegetarian.",
+          "semantic_type": "boolean",
+          "sample_values": [1, 0]
+        },
+        {
+          "name": "calories",
+          "type": "INTEGER",
+          "nullable": true,
+          "description": "Approximate calorie count for the item.",
+          "semantic_type": "nutrition",
+          "sample_values": [450, 700]
+        }
+      ]
+    },
+    {
+      "table_name": "orders",
+      "description": "Stores all customer food orders.",
+      "business_purpose": "Primary transactional table used for order tracking, reporting, revenue analytics, and customer history.",
+      "aliases": ["purchases", "transactions", "food_orders"],
+      "primary_key": "order_id",
+      "estimated_row_count": 5000000,
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "primary_key": true,
+          "nullable": false,
+          "description": "Unique identifier for each order.",
+          "semantic_type": "identifier",
+          "sample_values": [5001, 5002]
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Customer who placed the order.",
+          "foreign_key": "users.user_id"
+        },
+        {
+          "name": "restaurant_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Restaurant fulfilling the order.",
+          "foreign_key": "restaurants.restaurant_id"
+        },
+        {
+          "name": "order_status",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Current lifecycle status of the order.",
+          "allowed_values": [
+            "placed",
+            "confirmed",
+            "preparing",
+            "out_for_delivery",
+            "delivered",
+            "cancelled"
+          ],
+          "sample_values": ["delivered", "cancelled"]
+        },
+        {
+          "name": "payment_status",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Current payment status for the order.",
+          "allowed_values": [
+            "pending",
+            "paid",
+            "failed",
+            "refunded"
+          ],
+          "sample_values": ["paid"]
+        },
+        {
+          "name": "subtotal_amount",
+          "type": "REAL",
+          "nullable": false,
+          "description": "Total food amount before taxes and delivery fees.",
+          "semantic_type": "currency",
+          "unit": "INR",
+          "aggregation_hint": ["SUM", "AVG"],
+          "sample_values": [450.0, 1200.5]
+        },
+        {
+          "name": "delivery_fee",
+          "type": "REAL",
+          "nullable": false,
+          "description": "Delivery charge added to the order.",
+          "semantic_type": "currency",
+          "unit": "INR",
+          "sample_values": [40.0]
+        },
+        {
+          "name": "discount_amount",
+          "type": "REAL",
+          "nullable": false,
+          "description": "Discount applied through coupons or promotions.",
+          "semantic_type": "currency",
+          "unit": "INR",
+          "sample_values": [50.0]
+        },
+        {
+          "name": "total_amount",
+          "type": "REAL",
+          "nullable": false,
+          "description": "Final payable amount after taxes, fees, and discounts.",
+          "semantic_type": "currency",
+          "unit": "INR",
+          "aggregation_hint": ["SUM", "AVG", "MAX"],
+          "sample_values": [490.0, 1160.5]
+        },
+        {
+          "name": "order_timestamp",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Timestamp when the order was placed.",
+          "semantic_type": "timestamp",
+          "sample_values": ["2026-05-01 20:10:00"]
+        }
+      ]
+    },
+    {
+      "table_name": "order_items",
+      "description": "Stores individual line items associated with customer orders.",
+      "business_purpose": "Used for basket analysis, product analytics, and order breakdown.",
+      "aliases": ["cart_items", "line_items"],
+      "primary_key": "order_item_id",
+      "estimated_row_count": 15000000,
+      "columns": [
+        {
+          "name": "order_item_id",
+          "type": "INTEGER",
+          "primary_key": true,
+          "nullable": false,
+          "description": "Unique identifier for order line item."
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Order associated with this item.",
+          "foreign_key": "orders.order_id"
+        },
+        {
+          "name": "menu_item_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Food item ordered.",
+          "foreign_key": "menu_items.menu_item_id"
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Number of units ordered.",
+          "semantic_type": "quantity",
+          "aggregation_hint": ["SUM", "AVG"],
+          "sample_values": [1, 2, 3]
+        },
+        {
+          "name": "unit_price",
+          "type": "REAL",
+          "nullable": false,
+          "description": "Price per unit at the time of order.",
+          "semantic_type": "currency",
+          "unit": "INR",
+          "sample_values": [199.0]
+        },
+        {
+          "name": "item_total",
+          "type": "REAL",
+          "nullable": false,
+          "description": "Total amount for this order line item.",
+          "semantic_type": "currency",
+          "unit": "INR",
+          "aggregation_hint": ["SUM"],
+          "sample_values": [398.0]
+        }
+      ]
+    },
+    {
+      "table_name": "payments",
+      "description": "Stores payment transaction details for customer orders.",
+      "business_purpose": "Used for financial reconciliation and payment analytics.",
+      "aliases": ["transactions", "billing"],
+      "primary_key": "payment_id",
+      "estimated_row_count": 5200000,
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "INTEGER",
+          "primary_key": true,
+          "nullable": false,
+          "description": "Unique identifier for payment transaction."
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Order linked to this payment.",
+          "foreign_key": "orders.order_id"
+        },
+        {
+          "name": "payment_method",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Payment method used by customer.",
+          "allowed_values": ["UPI", "CARD", "COD", "WALLET"],
+          "sample_values": ["UPI", "CARD"]
+        },
+        {
+          "name": "amount",
+          "type": "REAL",
+          "nullable": false,
+          "description": "Payment amount processed.",
+          "semantic_type": "currency",
+          "unit": "INR",
+          "aggregation_hint": ["SUM", "AVG"],
+          "sample_values": [499.0]
+        },
+        {
+          "name": "payment_status",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Status of the payment transaction.",
+          "allowed_values": ["SUCCESS", "FAILED", "REFUNDED"],
+          "sample_values": ["SUCCESS"]
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_table": "orders",
+      "from_column": "user_id",
+      "to_table": "users",
+      "to_column": "user_id",
+      "relationship_type": "many_to_one",
+      "description": "Many orders can belong to one customer."
+    },
+    {
+      "from_table": "orders",
+      "from_column": "restaurant_id",
+      "to_table": "restaurants",
+      "to_column": "restaurant_id",
+      "relationship_type": "many_to_one",
+      "description": "Many orders can be placed at one restaurant."
+    },
+    {
+      "from_table": "menu_items",
+      "from_column": "restaurant_id",
+      "to_table": "restaurants",
+      "to_column": "restaurant_id",
+      "relationship_type": "many_to_one",
+      "description": "Many menu items belong to one restaurant."
+    },
+    {
+      "from_table": "order_items",
+      "from_column": "order_id",
+      "to_table": "orders",
+      "to_column": "order_id",
+      "relationship_type": "many_to_one",
+      "description": "One order can contain multiple order items."
+    },
+    {
+      "from_table": "order_items",
+      "from_column": "menu_item_id",
+      "to_table": "menu_items",
+      "to_column": "menu_item_id",
+      "relationship_type": "many_to_one",
+      "description": "Many order items can reference the same menu item."
+    },
+    {
+      "from_table": "payments",
+      "from_column": "order_id",
+      "to_table": "orders",
+      "to_column": "order_id",
+      "relationship_type": "many_to_one",
+      "description": "An order can have multiple payment attempts or transactions."
+    }
+  ],
+  "business_rules": [
+    "A customer can place multiple orders.",
+    "An order must belong to exactly one restaurant.",
+    "An order must contain at least one order item.",
+    "Menu items are restaurant-specific.",
+    "Only delivered orders contribute to revenue reporting.",
+    "Cancelled orders should not be included in sales analytics.",
+    "A restaurant can have multiple menu categories.",
+    "Payments can fail and be retried multiple times."
+  ],
+  "nlp_metadata": {
+    "join_hints": [
+      "orders.user_id = users.user_id",
+      "orders.restaurant_id = restaurants.restaurant_id",
+      "order_items.order_id = orders.order_id",
+      "order_items.menu_item_id = menu_items.menu_item_id",
+      "payments.order_id = orders.order_id"
+    ],
+    "common_metrics": [
+      "total revenue",
+      "average order value",
+      "most ordered item",
+      "restaurant rating",
+      "delivery success rate",
+      "top customers"
+    ],
+    "common_dimensions": [
+      "city",
+      "restaurant",
+      "cuisine_type",
+      "payment_method",
+      "order_status",
+      "date"
+    ],
+    "sample_analytical_queries": [
+      "Top 10 restaurants by revenue",
+      "Most ordered food items in Mumbai",
+      "Average order value by city",
+      "Customers with highest spending",
+      "Monthly revenue trend",
+      "Restaurants with highest ratings"
+    ]
+  }
+}

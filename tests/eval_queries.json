@@ -1,0 +1,27 @@
+[
+  {
+    "id": "q1",
+    "query": "show all users",
+    "expected_tables": ["users"]
+  },
+  {
+    "id": "q2",
+    "query": "list the top 5 restaurants by average rating",
+    "expected_tables": ["restaurants"]
+  },
+  {
+    "id": "q3",
+    "query": "show recent orders with the customer name",
+    "expected_tables": ["orders", "users"]
+  },
+  {
+    "id": "q4",
+    "query": "show order items for a given order id",
+    "expected_tables": ["order_items", "orders"]
+  },
+  {
+    "id": "q5",
+    "query": "show successful payments in the last 7 days",
+    "expected_tables": ["payments"]
+  }
+]
